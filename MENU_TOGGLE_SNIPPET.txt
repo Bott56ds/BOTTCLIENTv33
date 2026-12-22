@@ -1,0 +1,10 @@
+// Add this button inside your Menu.java init() method:
+addRenderableWidget(
+    Button.builder(
+        Component.literal("Payment Alerts: " + (PaymentAlerts.isEnabled() ? "ON" : "OFF")),
+        btn -> {
+            PaymentAlerts.toggle();
+            btn.setMessage(Component.literal("Payment Alerts: " + (PaymentAlerts.isEnabled() ? "ON" : "OFF")));
+        }
+    ).bounds(x, y, 150, 20).build()
+);
