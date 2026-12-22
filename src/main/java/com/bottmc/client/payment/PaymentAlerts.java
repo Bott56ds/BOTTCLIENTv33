@@ -1,7 +1,6 @@
 package com.bottmc.client.payment;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -13,7 +12,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class PaymentAlerts {
-    // Adjust to match DonutSMP's exact payment chat format on your target server.
     private static final Pattern PAY_PATTERN = Pattern.compile(
             "(?:Payment received from|paid you)\\s+([A-Za-z0-9_]+)\\s+\\$?([0-9][0-9.,]*[KMBkmb]?)"
     );
@@ -23,7 +21,6 @@ public final class PaymentAlerts {
     private static String bannerText = "";
     private static double totalReceived = 0.0;
 
-    // Populated only by verified handshake/server data—never assumed from vanilla packets.
     private static final Set<UUID> MOD_USERS = ConcurrentHashMap.newKeySet();
 
     private PaymentAlerts() {}
@@ -60,26 +57,22 @@ public final class PaymentAlerts {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0f, 1.25f);
+            mc.player.displayClientMessage(
+                    Component.literal("[BOTT PAY] " + bannerText + " (Session: $" + formatCompact(totalReceived) + ")"),
+                    true
+            );
             if (mc.level != null) {
                 for (int i = 0; i < 12; i++) {
                     mc.level.addParticle(
                             ParticleTypes.HAPPY_VILLAGER,
-                            mc.player.getX() + (mc.level.random.nextDouble() - 0.5),
+                            mc.player.getX() + (mc.level.getRandom().nextDouble() - 0.5),
                             mc.player.getY() + 1.2,
-                            mc.player.getZ() + (mc.level.random.nextDouble() - 0.5),
+                            mc.player.getZ() + (mc.level.getRandom().nextDouble() - 0.5),
                             0.0, 0.08, 0.0
                     );
                 }
             }
         }
-    }
-
-    public static void renderHud(GuiGraphics graphics, int screenWidth) {
-        if (!enabled || System.currentTimeMillis() > bannerUntilMs) return;
-        Minecraft mc = Minecraft.getInstance();
-        String label = "[BOTT PAY] " + bannerText + " (Session: $" + formatCompact(totalReceived) + ")";
-        int x = (screenWidth - mc.font.width(label)) / 2;
-        graphics.drawString(mc.font, Component.literal(label), x, 18, 0x55FF55, true);
     }
 
     private static double parseCompactAmount(String raw) {
